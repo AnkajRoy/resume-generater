@@ -19,6 +19,7 @@
   margin: auto;
   padding: 0 24px;
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
 }
