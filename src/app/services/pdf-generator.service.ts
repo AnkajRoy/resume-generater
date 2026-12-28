@@ -95,8 +95,9 @@ export class PdfGeneratorService {
     doc.text(data.personalInfo.title, W / 2, y, { align: 'center' });
     y += 13;
 
-    // contact row — dynamically centered
-    f(7.8, 'normal');
+    // contact row — dynamically centered (shrink font if wider than page width)
+    let contactFont = 7.8;
+    f(contactFont, 'normal');
     const p = data.personalInfo;
     const sep = '  |  ';
     type CPart = { text: string; url: string | null; link: boolean };
@@ -107,8 +108,14 @@ export class PdfGeneratorService {
     if (p.github)   parts.push({ text: 'GitHub',   url: p.github,            link: true  });
     if (p.leetcode) parts.push({ text: 'LeetCode', url: p.leetcode,          link: true  });
 
-    const tw = parts.reduce((s, pt, i) =>
+    const measureContact = () => parts.reduce((s, pt, i) =>
       s + doc.getTextWidth(pt.text) + (i < parts.length - 1 ? doc.getTextWidth(sep) : 0), 0);
+    let tw = measureContact();
+    if (tw > pw && tw > 0) {
+      contactFont = Math.max(5.5, contactFont * (pw / tw));
+      f(contactFont, 'normal');
+      tw = measureContact();
+    }
     let cx = (W - tw) / 2;
     parts.forEach((pt, i) => {
       if (pt.link) { tc(C.bl); doc.textWithLink(pt.text, cx, y, { url: pt.url! }); }
@@ -131,13 +138,25 @@ export class PdfGeneratorService {
 
     data.experiences.forEach(exp => {
       checkPage(22);
+      f(8.5, 'normal');
+      const dateW = exp.dateRange ? doc.getTextWidth(exp.dateRange) : 0;
+      const maxHeaderW = dateW ? pw - dateW - 12 : pw;
       f(9.5, 'bold'); tc(C.bk);
+      const compW = doc.getTextWidth(exp.company);
       doc.text(exp.company, L, y);
+      if (exp.dateRange) {
+        f(8.5, 'normal'); tc(C.gy);
+        doc.text(exp.dateRange, R, y, { align: 'right' });
+      }
       f(9.5, 'normal'); tc(C.md);
-      doc.text(' — ' + exp.role, L + doc.getTextWidth(exp.company), y);
-      f(8.5, 'normal'); tc(C.gy);
-      doc.text(exp.dateRange, R, y, { align: 'right' });
-      y += 12;
+      const roleStr = exp.role ? ' — ' + exp.role : '';
+      if (roleStr && compW + doc.getTextWidth(roleStr) > maxHeaderW) {
+        y += 11;
+        doc.splitTextToSize(exp.role, pw).forEach((l: string) => { doc.text(l, L, y); y += 11; });
+      } else {
+        if (roleStr) doc.text(roleStr, L + compW, y);
+        y += 12;
+      }
 
       if (exp.subtitle) {
         f(7.5, 'italic'); tc(C.gy);
@@ -162,9 +181,14 @@ export class PdfGeneratorService {
       doc.text(proj.name, L, y);
       if (proj.description) {
         f(7.5, 'normal'); tc(C.md);
-        const dl = doc.splitTextToSize('  —  ' + proj.description, pw - nw);
-        doc.text(dl[0], L + nw, y); y += 11.3;
-        for (let i = 1; i < dl.length; i++) { doc.text(dl[i], L + 10, y); y += 11.3; }
+        if (pw - nw < 60) {
+          y += 11.3;
+          doc.splitTextToSize(proj.description, pw - 10).forEach((l: string) => { doc.text(l, L + 10, y); y += 11.3; });
+        } else {
+          const dl = doc.splitTextToSize('  —  ' + proj.description, pw - nw);
+          doc.text(dl[0], L + nw, y); y += 11.3;
+          for (let i = 1; i < dl.length; i++) { doc.text(dl[i], L + 10, y); y += 11.3; }
+        }
       } else { y += 11.3; }
       if (proj.githubText) {
         f(7, proj.githubUrl ? 'normal' : 'italic');
@@ -190,9 +214,14 @@ export class PdfGeneratorService {
       f(8, 'bold'); tc(C.dk); doc.text(s.label, L, y);
       const lw = doc.getTextWidth(s.label);
       f(8, 'normal'); tc(C.dk);
-      const sl = doc.splitTextToSize(s.value, pw - lw);
-      doc.text(sl[0], L + lw, y); y += 11.3;
-      for (let i = 1; i < sl.length; i++) { doc.text(sl[i], L + lw, y); y += 11.3; }
+      if (pw - lw < 80) {
+        y += 11.3;
+        doc.splitTextToSize(s.value, pw).forEach((l: string) => { doc.text(l, L, y); y += 11.3; });
+      } else {
+        const sl = doc.splitTextToSize(s.value, pw - lw);
+        doc.text(sl[0], L + lw, y); y += 11.3;
+        for (let i = 1; i < sl.length; i++) { doc.text(sl[i], L + lw, y); y += 11.3; }
+      }
       y += 2;
     });
     y += 2;
@@ -201,11 +230,23 @@ export class PdfGeneratorService {
     sHead('EDUCATION');
     checkPage(14);
     const edu = data.education;
+    const eduRest = [edu.institution, edu.year, edu.cgpa ? 'CGPA: ' + edu.cgpa : ''].filter(Boolean).join('  |  ');
     f(8.5, 'bold'); tc(C.bk); doc.text(edu.degree, L, y);
+    const degW = doc.getTextWidth(edu.degree);
     f(8.5, 'normal'); tc(C.dk);
-    doc.text(' — ' + edu.institution + '  |  ' + edu.year + '  |  CGPA: ' + edu.cgpa,
-      L + doc.getTextWidth(edu.degree), y);
-    y += 17;
+    if (eduRest) {
+      if (pw - degW < 80) {
+        y += 11.3;
+        doc.splitTextToSize(eduRest, pw).forEach((l: string) => { doc.text(l, L, y); y += 11.3; });
+      } else {
+        const el = doc.splitTextToSize(' — ' + eduRest, pw - degW);
+        doc.text(el[0], L + degW, y); y += 11.3;
+        for (let i = 1; i < el.length; i++) { doc.text(el[i], L, y); y += 11.3; }
+      }
+      y += 6;
+    } else {
+      y += 17;
+    }
 
     // ── ACHIEVEMENTS ────────────────────────────────────────────────────────
     sHead('ACHIEVEMENTS & COMPETITIVE PROGRAMMING');
@@ -398,6 +439,11 @@ export class PdfGeneratorService {
     f(8, 'normal');
     let cx = M;
     cparts.forEach(pt => {
+      const itemW = 7 + doc.getTextWidth(pt.text);
+      if (cx > M && cx + itemW > R) {
+        cx = M;
+        y += 12;
+      }
       dot(cx, y, C.gy); cx += 7;
       if (pt.link) { tc(C.bl); doc.textWithLink(pt.text, cx, y, { url: pt.url! }); }
       else         { tc(C.md); doc.text(pt.text, cx, y); }

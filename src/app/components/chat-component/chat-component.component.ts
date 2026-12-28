@@ -1,7 +1,7 @@
 import { Component, OnDestroy, inject, signal, ViewChild, ElementRef, AfterViewChecked, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ChatService, ChatMessage } from '../../services/chat.service';
+import { ChatService } from '../../services/chat.service';
 import { SiteHeaderComponent } from '../shared/site-header/site-header.component';
 
 @Component({
@@ -13,18 +13,21 @@ import { SiteHeaderComponent } from '../shared/site-header/site-header.component
 })
 export class ChatComponentComponent implements OnDestroy, AfterViewChecked {
   public chatService = inject(ChatService); // public so the template can read call-state signals directly
-  @ViewChild('scrollContainer') private scrollContainer!: ElementRef;
+  @ViewChild('scrollContainer') private scrollContainer?: ElementRef<HTMLDivElement>;
 
   // Onboarding registration fields
   inputName = '';
   chosenGender: 'male' | 'female' | 'other' = 'male';
-  
+
   savedUserName = signal<string | null>(null);
-  
+
   // States: 'contacts' (Dashboard Directory view) or 'global' or 'username'
   activeChatTarget = signal<string>('contacts');
 
   onlineFriends = this.chatService.onlineUsers;
+
+  private lastMessageCount = 0;
+  private lastChatTarget = 'contacts';
 
   // Real-time conversation logic filter streams
   filteredMessages = computed(() => {
@@ -32,7 +35,7 @@ export class ChatComponentComponent implements OnDestroy, AfterViewChecked {
     const me = this.savedUserName();
     return this.chatService.messages().filter(msg => {
       if (target === 'global') return msg.receiver === 'global';
-      return (msg.userName === me && msg.receiver === target) || 
+      return (msg.userName === me && msg.receiver === target) ||
              (msg.userName === target && msg.receiver === me);
     });
   });
@@ -53,6 +56,13 @@ export class ChatComponentComponent implements OnDestroy, AfterViewChecked {
     this.activeChatTarget.set('contacts');
   }
 
+  returnToActiveCall() {
+    const target = this.chatService.activeCallTarget();
+    if (target) {
+      this.activeChatTarget.set(target);
+    }
+  }
+
   typedMessage = '';
   sendMessage() {
     const txt = this.typedMessage.trim();
@@ -62,17 +72,26 @@ export class ChatComponentComponent implements OnDestroy, AfterViewChecked {
     this.typedMessage = '';
   }
 
-  callTiles = computed(() =>
-    Array.from(this.chatService.remoteParticipants().entries()).map(([peerId, stream]) => ({ peerId, stream }))
-  );
+  callTiles = computed(() => {
+    const names = this.chatService.remoteDisplayNames();
+    return Array.from(this.chatService.remoteParticipants().entries()).map(([peerId, stream]) => ({
+      peerId,
+      displayName: names.get(peerId) || peerId,
+      stream
+    }));
+  });
   totalCallTiles = computed(() => this.callTiles().length + 1);
 
   initiateVideoCall() {
     this.chatService.startOrJoinCall(this.activeChatTarget());
   }
 
-  acceptCall() {
-    this.chatService.acceptIncomingCall();
+  async acceptCall() {
+    await this.chatService.acceptIncomingCall();
+    const target = this.chatService.activeCallTarget();
+    if (target) {
+      this.activeChatTarget.set(target);
+    }
   }
 
   declineIncomingCall() {
@@ -84,12 +103,19 @@ export class ChatComponentComponent implements OnDestroy, AfterViewChecked {
   }
 
   ngAfterViewChecked() {
-    this.scrollToBottom();
+    const target = this.activeChatTarget();
+    const count = this.filteredMessages().length;
+    if (target !== 'contacts' && (target !== this.lastChatTarget || count !== this.lastMessageCount)) {
+      this.scrollToBottom();
+    }
+    this.lastChatTarget = target;
+    this.lastMessageCount = count;
   }
 
   private scrollToBottom(): void {
-    if (this.scrollContainer && this.activeChatTarget() !== 'contacts') {
-      this.scrollContainer.nativeElement.scrollTop = this.scrollContainer.nativeElement.scrollHeight;
+    if (this.scrollContainer?.nativeElement) {
+      const el = this.scrollContainer.nativeElement;
+      el.scrollTop = el.scrollHeight;
     }
   }
 

@@ -1,5 +1,6 @@
 .login-page {
   min-height: calc(100vh - 76px - 60px);
+  min-height: calc(100dvh - 76px - 60px);
   padding: 2rem 1rem;
   background: linear-gradient(135deg, #f5f7fb 0%, #eef1f8 100%);
 }
@@ -9,4 +10,54 @@
   max-width: 400px;
   border: none;
   border-radius: 12px;
+}
+
+.oauth-divider {
+  margin: 1.5rem 0;
+  text-align: center;
+  border-bottom: 1px solid #dee2e6;
+  line-height: 0.1em;
+}
+
+.oauth-divider span {
+  background: #fff;
+  padding: 0 10px;
+  color: #6c757d;
+  font-size: 0.875rem;
+}
+
+.google-sso-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 10px;
+  padding: 10px 14px;
+  background: #fff;
+  color: #1f2937;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.google-sso-button:hover:not(:disabled) {
+  background: #f9fafb;
+  border-color: #9ca3af;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.google-sso-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .login-page {
+    min-height: calc(100vh - 64px - 60px);
+    min-height: calc(100dvh - 64px - 60px);
+    padding: 1.5rem 1rem;
+  }
 }

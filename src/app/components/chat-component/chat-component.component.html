@@ -1,6 +1,23 @@
 <div class="chat-shell">
 <app-site-header brandTitle="Friends Chat" brandSubtitle="Talk with your friends"></app-site-header>
 
+@if (savedUserName() && chatService.isIncomingCall()) {
+  <div class="incoming-call-alert">
+    <p>🔔 Incoming call from <strong>{{ chatService.incomingCallFromName() }}</strong>...</p>
+    <div class="alert-actions">
+      <button type="button" class="accept-btn" (click)="acceptCall()">✅ Answer</button>
+      <button type="button" class="decline-btn" (click)="declineIncomingCall()">❌ Decline</button>
+    </div>
+  </div>
+}
+
+@if (savedUserName() && chatService.callError()) {
+  <div class="call-error-alert" role="alert">
+    <span>{{ chatService.callError() }}</span>
+    <button type="button" class="dismiss-error-btn" aria-label="Dismiss error" (click)="chatService.clearCallError()">×</button>
+  </div>
+}
+
 <div class="chat-wrapper">
 
   @if (!savedUserName()) {
@@ -15,20 +32,27 @@
           <h2>Enter Room Identity</h2>
           <p>Choose your profile configurations to join the networking space.</p>
           <div class="form-group">
-            <input type="text" [(ngModel)]="inputName" placeholder="Type your username..." (keyup.enter)="enterChat()"/>
-            
+            <input type="text" [(ngModel)]="inputName" placeholder="Type your username..." aria-label="Username" (keyup.enter)="enterChat()"/>
+
             <div class="gender-selector">
               <label><input type="radio" name="gender" [(ngModel)]="chosenGender" value="male"/> 👨 Male Avatar</label>
               <label><input type="radio" name="gender" [(ngModel)]="chosenGender" value="female"/> 👩 Female Avatar</label>
             </div>
 
-            <button [disabled]="!inputName.trim()" (click)="enterChat()">Join Hub Dashboard</button>
+            <button type="button" [disabled]="!inputName.trim()" (click)="enterChat()">Join Hub Dashboard</button>
           </div>
         </div>
       </div>
     </div>
   } @else if (activeChatTarget() === 'contacts') {
     <div class="contacts-dashboard animate-fade">
+      @if (chatService.isCallActive()) {
+        <div class="active-call-banner">
+          <span>🟢 Video call in progress</span>
+          <button type="button" class="return-call-btn" (click)="returnToActiveCall()">Return to call</button>
+        </div>
+      }
+
       <div class="dashboard-header">
         <h3>WhatsApp Messenger Portal</h3>
         <p class="my-identity-badge">🟢 Logged in as: <strong>{{ savedUserName() }}</strong></p>
@@ -46,7 +70,7 @@
       <div class="section-title">ONLINE CONTACTS DIRECT DIRECTORY</div>
 
       <div class="contacts-grid">
-        @for (friend of onlineFriends(); track friend.userName) {
+        @for (friend of onlineFriends(); track friend.peerId || friend.userName) {
           <div class="friend-card" (click)="openChatWith(friend.userName)">
             <div class="friend-avatar">
               @if (friend.gender === 'male') { 👨 } @else if (friend.gender === 'female') { 👩 } @else { 🧑 }
@@ -55,7 +79,7 @@
               <h4>{{ friend.userName }}</h4>
               <span class="status-indicator">Active Now</span>
             </div>
-            <button class="chat-action-btn">Chat 1v1</button>
+            <button type="button" class="chat-action-btn">Chat 1v1</button>
           </div>
         } @empty {
           <div class="empty-directory-card">
@@ -68,36 +92,26 @@
     </div>
   } @else {
     <div class="active-conversation-pane animate-slide">
-      
+
       <div class="chat-window-header">
-        <button class="back-btn" (click)="goBackToContacts()">⬅️ Back to Friends List</button>
+        <button type="button" class="back-btn" (click)="goBackToContacts()">⬅️ Back to Friends List</button>
         <div class="window-details">
           <h3>{{ activeChatTarget() === 'global' ? '🌍 Global Lounge Room' : '💬 Private: ' + activeChatTarget() }}</h3>
           <p>{{ activeChatTarget() === 'global' ? 'Public Room Channel Stream' : 'Protected 1-on-1 Direct Messaging Session' }}</p>
         </div>
 
         @if (!chatService.isCallActive()) {
-          <button class="video-call-btn" (click)="initiateVideoCall()">
+          <button type="button" class="video-call-btn" (click)="initiateVideoCall()">
             {{ activeChatTarget() === 'global' ? '🎥 Start/Join Group Call' : '📹 Video Call' }}
           </button>
         }
       </div>
 
-      @if (chatService.isIncomingCall()) {
-        <div class="incoming-call-alert">
-          <p>🔔 Incoming call from <strong>{{ chatService.incomingCallFromName() }}</strong>...</p>
-          <div class="alert-actions">
-            <button class="accept-btn" (click)="acceptCall()">✅ Answer</button>
-            <button class="decline-btn" (click)="declineIncomingCall()">❌ Decline</button>
-          </div>
-        </div>
-      }
-
       @if (chatService.isCallActive()) {
         <div class="call-participant-count">🟢 {{ totalCallTiles() }}/6 in call</div>
         <div class="video-theater-stage" [class.tiles-2]="totalCallTiles() === 2" [class.tiles-grid]="totalCallTiles() >= 3">
           <div class="video-tile local-tile">
-            <video [srcObject]="chatService.localStream()" autoplay playsinline muted></video>
+            <video class="local-video" [srcObject]="chatService.localStream()" autoplay playsinline muted></video>
             @if (!chatService.isCamOn()) {
               <div class="camera-off-overlay">🚫📷</div>
             }
@@ -106,24 +120,24 @@
           @for (tile of callTiles(); track tile.peerId) {
             <div class="video-tile">
               <video [srcObject]="tile.stream" autoplay playsinline></video>
-              <span class="tile-label">{{ tile.peerId }}</span>
+              <span class="tile-label">{{ tile.displayName }}</span>
             </div>
           }
         </div>
         <div class="call-controls-bar">
-          <button class="control-btn" [class.off]="!chatService.isMicOn()" (click)="chatService.toggleMic()">
+          <button type="button" class="control-btn" aria-label="Toggle microphone" [class.off]="!chatService.isMicOn()" (click)="chatService.toggleMic()">
             {{ chatService.isMicOn() ? '🎤' : '🔇' }}
           </button>
-          <button class="control-btn" [class.off]="!chatService.isCamOn()" (click)="chatService.toggleCam()">
+          <button type="button" class="control-btn" aria-label="Toggle camera" [class.off]="!chatService.isCamOn()" (click)="chatService.toggleCam()">
             {{ chatService.isCamOn() ? '📷' : '📵' }}
           </button>
-          <button class="end-call-btn" (click)="endCall()">🛑 End Call</button>
+          <button type="button" class="end-call-btn" (click)="endCall()">🛑 End Call</button>
         </div>
       }
 
       @if (!chatService.isCallActive()) {
         <div class="chat-history" #scrollContainer>
-          @for (msg of filteredMessages(); track $index) {
+          @for (msg of filteredMessages(); track msg.id || $index) {
             <div class="bubble-row" [ngClass]="{'row-me': msg.userName === savedUserName(), 'row-them': msg.userName !== savedUserName()}">
               <div class="message-bubble">
                 @if (msg.userName !== savedUserName() && activeChatTarget() === 'global') {
@@ -141,8 +155,8 @@
         </div>
 
         <div class="chat-input-bar">
-          <input type="text" [(ngModel)]="typedMessage" placeholder="Type a message..." (keyup.enter)="sendMessage()"/>
-          <button [disabled]="!typedMessage.trim()" (click)="sendMessage()">
+          <input type="text" [(ngModel)]="typedMessage" placeholder="Type a message..." aria-label="Message" (keyup.enter)="sendMessage()"/>
+          <button type="button" aria-label="Send message" [disabled]="!typedMessage.trim()" (click)="sendMessage()">
             <svg viewBox="0 0 24 24" width="24" height="24" class="send-icon"><path fill="currentColor" d="M1.101 21.757L23.8 12.028 1.101 2.3l.011 7.912 13.623 1.816-13.623 1.817-.011 7.912z"></path></svg>
           </button>
         </div>

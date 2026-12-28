@@ -1,5 +1,6 @@
 .payment-page {
   min-height: 100vh;
+  min-height: 100dvh;
   padding: 1rem;
   background: linear-gradient(135deg, #f5f7fb 0%, #eef1f8 100%);
 }
@@ -23,8 +24,8 @@
 
 .qr-wrapper {
   position: relative;
-  width: 220px;
-  height: 220px;
+  width: min(220px, 100%);
+  aspect-ratio: 1 / 1;
   margin: 0 auto;
   border: 1px solid #e0e0e0;
   border-radius: 8px;

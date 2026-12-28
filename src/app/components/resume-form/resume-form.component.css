@@ -16,3 +16,27 @@ textarea.form-control {
   font-weight: bold;
   font-size: 1.1rem;
 }
+
+.remove-btn {
+  min-width: 36px;
+}
+
+@media (max-width: 576px) {
+  .card-body {
+    padding: 0.85rem;
+  }
+
+  .profile-toggle .btn {
+    flex: 1 1 auto;
+    font-size: 0.9rem;
+  }
+
+  .form-actions .btn {
+    width: 100%;
+  }
+
+  .skill-row .btn {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}

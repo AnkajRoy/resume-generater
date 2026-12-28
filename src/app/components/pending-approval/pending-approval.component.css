@@ -1,5 +1,6 @@
 .pending-page {
   min-height: 100vh;
+  min-height: 100dvh;
   padding: 1rem;
   background: linear-gradient(135deg, #f5f7fb 0%, #eef1f8 100%);
 }

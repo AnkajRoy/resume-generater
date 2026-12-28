@@ -17,10 +17,29 @@
     </div>
 
     <div class="nav-actions">
-      <button class="ak-btn ak-btn-outline" (click)="goToLogin()">Sign in</button>
-      <button class="ak-btn ak-btn-primary" (click)="goToLogin()">Build Resume</button>
+      <button type="button" class="ak-btn ak-btn-outline" (click)="goToLogin()">Sign in</button>
+      <button type="button" class="ak-btn ak-btn-primary" (click)="goToLogin()">Build Resume</button>
+      <button
+        type="button"
+        class="mobile-menu-toggle"
+        [attr.aria-expanded]="menuOpen()"
+        aria-label="Toggle navigation menu"
+        (click)="toggleMenu()">
+        {{ menuOpen() ? '✕' : '☰' }}
+      </button>
     </div>
   </nav>
+
+  @if (menuOpen()) {
+    <div class="mobile-menu">
+      <a (click)="scrollTo('why')">Why Resume</a>
+      <a (click)="scrollTo('ats')">ATS Optimization</a>
+      <a (click)="scrollTo('templates')">Templates</a>
+      <a (click)="scrollTo('how')">How It Works</a>
+      <a href="https://ankajroy.github.io/myPortFolio/" target="_blank" rel="noopener" (click)="closeMenu()">Contact Us</a>
+      <button type="button" class="ak-btn ak-btn-outline mobile-signin-btn" (click)="goToLogin()">Sign in</button>
+    </div>
+  }
 </header>
 
 <main id="top">
@@ -48,10 +67,8 @@
         </div>
 
         <div class="hero-trust">
-          <span class="trust-check">✓</span>
-          <span>ATS-friendly structure</span>
-          <span class="trust-check">✓</span>
-          <span>Recruiter-focused formatting</span>
+          <span class="trust-item"><span class="trust-check">✓</span><span>ATS-friendly structure</span></span>
+          <span class="trust-item"><span class="trust-check">✓</span><span>Recruiter-focused formatting</span></span>
         </div>
       </div>
 
@@ -228,7 +245,7 @@
 
             @for (sec of card.sections; track sec.heading) {
               <div class="tp-heading">{{ sec.heading }}</div>
-              @for (w of sec.widths; track w) {
+              @for (w of sec.widths; track $index) {
                 <div class="tp-line" [class.w90]="w === 'w90'" [class.w80]="w === 'w80'" [class.w65]="w === 'w65'"></div>
               }
             }
@@ -344,7 +361,7 @@
 @if (modalCard(); as card) {
   <div class="modal show" (click)="closeModal()">
     <div class="modal-content" (click)="$event.stopPropagation()">
-      <button class="modal-close" (click)="closeModal()">×</button>
+      <button type="button" class="modal-close" aria-label="Close preview" (click)="closeModal()">×</button>
 
       <h2 class="modal-title">{{ card.name }}</h2>
       <p class="modal-subtitle">ATS-friendly resume template preview — real sample content</p>
@@ -365,7 +382,7 @@
           <p class="modal-exp-role">{{ card.data.experiences[0].role }}</p>
           <p class="modal-exp-meta">{{ card.data.experiences[0].company }} · {{ card.data.personalInfo.location }} · {{ card.data.experiences[0].dateRange }}</p>
           <ul class="modal-bullets">
-            @for (b of modalBullets; track b) {
+            @for (b of modalBullets; track $index) {
               <li>{{ b }}</li>
             }
           </ul>
@@ -396,7 +413,7 @@
               <p class="modal-exp-meta" style="color:#635bff;">{{ card.data.experiences[0].company }}</p>
               <p class="modal-exp-meta">{{ card.data.experiences[0].dateRange }}</p>
               <ul class="modal-bullets">
-                @for (b of modalBullets; track b) {
+                @for (b of modalBullets; track $index) {
                   <li>{{ b }}</li>
                 }
               </ul>

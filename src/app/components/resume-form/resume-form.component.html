@@ -46,7 +46,7 @@
           <p class="mb-0"><strong>Achievements found:</strong> {{ importedPreview.achievements.length }}</p>
         </div>
         <p class="text-muted small mb-2">This will replace everything currently in the form below. You can edit any field after applying.</p>
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2">
           <button type="button" class="btn btn-primary btn-sm" (click)="confirmImport()">Apply to Form</button>
           <button type="button" class="btn btn-outline-secondary btn-sm" (click)="cancelImport()">Cancel</button>
         </div>
@@ -56,7 +56,7 @@
   </div>
 
   <!-- Profile toggle -->
-  <div class="d-flex justify-content-center gap-2 mb-4">
+  <div class="d-flex flex-wrap justify-content-center gap-2 mb-4 profile-toggle">
     <button type="button" class="btn"
       [class.btn-primary]="activeProfile === 'frontend'"
       [class.btn-outline-primary]="activeProfile !== 'frontend'"
@@ -135,14 +135,14 @@
 
     <!-- Experience -->
     <div class="card mb-3">
-      <div class="card-header bg-primary text-white fw-bold d-flex justify-content-between align-items-center">
-        Professional Experience
+      <div class="card-header bg-primary text-white fw-bold d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>Professional Experience</span>
         <button type="button" class="btn btn-sm btn-light" (click)="addExperience()">+ Add Experience</button>
       </div>
       <div class="card-body" formArrayName="experiences">
         @for (exp of experiences.controls; track exp; let ei = $index) {
-          <div class="border rounded p-3 mb-3 bg-light" [formGroupName]="ei">
-            <div class="d-flex justify-content-between mb-2">
+          <div class="border rounded p-2 p-sm-3 mb-3 bg-light" [formGroupName]="ei">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
               <strong>Experience {{ ei + 1 }}</strong>
               <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeExperience(ei)">Remove</button>
             </div>
@@ -164,8 +164,8 @@
             <!-- Subsections -->
             <div formArrayName="subsections">
               @for (ss of getSubsections(ei).controls; track ss; let si = $index) {
-                <div class="border rounded p-2 mb-2 ms-3" [formGroupName]="si">
-                  <div class="d-flex justify-content-between mb-1">
+                <div class="border rounded p-2 mb-2 ms-1 ms-sm-3" [formGroupName]="si">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
                     <small class="fw-bold text-primary">Sub-section {{ si + 1 }}</small>
                     <button type="button" class="btn btn-sm btn-outline-danger py-0" (click)="removeSubsection(ei, si)">x</button>
                   </div>
@@ -176,7 +176,7 @@
                       <div class="input-group input-group-sm mb-1">
                         <span class="input-group-text">&#8226;</span>
                         <textarea [formControlName]="bi" class="form-control" rows="2" placeholder="Bullet point"></textarea>
-                        <button type="button" class="btn btn-outline-danger btn-sm" (click)="removeBullet(ei, si, bi)">x</button>
+                        <button type="button" class="btn btn-outline-danger btn-sm remove-btn" (click)="removeBullet(ei, si, bi)">x</button>
                       </div>
                     }
                   </div>
@@ -184,7 +184,7 @@
                 </div>
               }
             </div>
-            <button type="button" class="btn btn-sm btn-outline-primary ms-3" (click)="addSubsection(ei)">+ Sub-section</button>
+            <button type="button" class="btn btn-sm btn-outline-primary ms-1 ms-sm-3" (click)="addSubsection(ei)">+ Sub-section</button>
           </div>
         }
       </div>
@@ -192,14 +192,14 @@
 
     <!-- Projects -->
     <div class="card mb-3">
-      <div class="card-header bg-primary text-white fw-bold d-flex justify-content-between align-items-center">
-        Key Projects
+      <div class="card-header bg-primary text-white fw-bold d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>Key Projects</span>
         <button type="button" class="btn btn-sm btn-light" (click)="addProject()">+ Add Project</button>
       </div>
       <div class="card-body" formArrayName="projects">
         @for (proj of projects.controls; track proj; let pi = $index) {
-          <div class="border rounded p-3 mb-2 bg-light" [formGroupName]="pi">
-            <div class="d-flex justify-content-between mb-2">
+          <div class="border rounded p-2 p-sm-3 mb-2 bg-light" [formGroupName]="pi">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
               <strong>Project {{ pi + 1 }}</strong>
               <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeProject(pi)">Remove</button>
             </div>
@@ -224,16 +224,22 @@
 
     <!-- Skills -->
     <div class="card mb-3">
-      <div class="card-header bg-primary text-white fw-bold d-flex justify-content-between align-items-center">
-        Technical Skills
+      <div class="card-header bg-primary text-white fw-bold d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>Technical Skills</span>
         <button type="button" class="btn btn-sm btn-light" (click)="addSkill()">+ Add Skill Category</button>
       </div>
       <div class="card-body" formArrayName="skills">
         @for (skill of skills.controls; track skill; let si = $index) {
-          <div class="input-group mb-2" [formGroupName]="si">
-            <input formControlName="label" class="form-control" style="max-width:220px" placeholder="Category Label:  ">
-            <input formControlName="value" class="form-control" placeholder="Skill 1, Skill 2, Skill 3...">
-            <button type="button" class="btn btn-outline-danger" (click)="removeSkill(si)">x</button>
+          <div class="row g-2 align-items-center mb-2 skill-row" [formGroupName]="si">
+            <div class="col-12 col-md-4">
+              <input formControlName="label" class="form-control" placeholder="Category Label:">
+            </div>
+            <div class="col-10 col-md-7">
+              <input formControlName="value" class="form-control" placeholder="Skill 1, Skill 2, Skill 3...">
+            </div>
+            <div class="col-2 col-md-1 d-grid">
+              <button type="button" class="btn btn-outline-danger remove-btn" aria-label="Remove skill category" (click)="removeSkill(si)">x</button>
+            </div>
           </div>
         }
       </div>
@@ -252,11 +258,11 @@
             <label class="form-label">Institution</label>
             <input formControlName="institution" class="form-control" placeholder="University Name">
           </div>
-          <div class="col-md-2">
+          <div class="col-6 col-md-2">
             <label class="form-label">Year</label>
             <input formControlName="year" class="form-control" placeholder="2022">
           </div>
-          <div class="col-md-2">
+          <div class="col-6 col-md-2">
             <label class="form-label">CGPA</label>
             <input formControlName="cgpa" class="form-control" placeholder="7.85/10">
           </div>
@@ -270,8 +276,8 @@
 
     <!-- Achievements -->
     <div class="card mb-3">
-      <div class="card-header bg-primary text-white fw-bold d-flex justify-content-between align-items-center">
-        Achievements
+      <div class="card-header bg-primary text-white fw-bold d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>Achievements</span>
         <button type="button" class="btn btn-sm btn-light" (click)="addAchievement()">+ Add Achievement</button>
       </div>
       <div class="card-body" formArrayName="achievements">
@@ -279,7 +285,7 @@
           <div class="input-group mb-2">
             <span class="input-group-text">&#8226;</span>
             <textarea [formControlName]="ai" class="form-control" rows="2" placeholder="Achievement details..."></textarea>
-            <button type="button" class="btn btn-outline-danger" (click)="removeAchievement(ai)">x</button>
+            <button type="button" class="btn btn-outline-danger remove-btn" aria-label="Remove achievement" (click)="removeAchievement(ai)">x</button>
           </div>
         }
       </div>
@@ -287,12 +293,14 @@
 
     <!-- Action Buttons -->
     <div class="text-center mb-4">
-      <button type="button" class="btn btn-primary btn-lg me-3 px-5" (click)="generatePdf()">
-        Download PDF Resume
-      </button>
-      <button type="button" class="btn btn-outline-secondary btn-lg" (click)="clearForm()">
-        Clear Form
-      </button>
+      <div class="d-flex flex-wrap justify-content-center gap-3 form-actions">
+        <button type="button" class="btn btn-primary btn-lg px-sm-5" (click)="generatePdf()">
+          Download PDF Resume
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-lg" (click)="clearForm()">
+          Clear Form
+        </button>
+      </div>
 
       @if (message) {
         <div class="mt-3 fw-bold" [class.text-success]="messageType === 'success'" [class.text-danger]="messageType === 'error'">

@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { PdfGeneratorService } from '../../services/pdf-generator.service';
@@ -48,9 +48,10 @@ const MODERN_SECTIONS: MiniSection[] = [
   templateUrl: './landing.component.html',
   styleUrl: './landing.component.css'
 })
-export class LandingComponent implements OnInit {
+export class LandingComponent implements OnInit, OnDestroy {
   activeTab = signal<'all' | 'software'>('all');
   modalCard = signal<ShowcaseCard | null>(null);
+  menuOpen = signal(false);
 
   cards: ShowcaseCard[] = [
     {
@@ -120,11 +121,35 @@ export class LandingComponent implements OnInit {
     }
   }
 
+  ngOnDestroy() {
+    document.body.style.overflow = '';
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey() {
+    if (this.modalCard()) {
+      this.closeModal();
+    }
+    if (this.menuOpen()) {
+      this.closeMenu();
+    }
+  }
+
+  toggleMenu() {
+    this.menuOpen.update(v => !v);
+  }
+
+  closeMenu() {
+    this.menuOpen.set(false);
+  }
+
   goToLogin() {
+    this.closeMenu();
     this.router.navigate(['/login']);
   }
 
   scrollTo(id: string) {
+    this.closeMenu();
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   }
 

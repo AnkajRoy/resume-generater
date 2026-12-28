@@ -1,4 +1,6 @@
-@import 'bootstrap/dist/css/bootstrap.min.css';
+html, body {
+  overflow-x: clip;
+}
 
 body {
   background-color: #f0f2f5;

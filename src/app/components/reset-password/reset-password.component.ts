@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -13,17 +13,25 @@ import { SiteFooterComponent } from '../shared/site-footer/site-footer.component
   templateUrl: './reset-password.component.html',
   styleUrl: './reset-password.component.css'
 })
-export class ResetPasswordComponent {
+export class ResetPasswordComponent implements OnDestroy {
   form: FormGroup;
   loading = signal(false);
   done = signal(false);
   error = '';
+  private redirectTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private fb: FormBuilder, private auth: AuthService, private router: Router) {
     this.form = this.fb.group({
       password: ['', [Validators.required, Validators.minLength(6)]],
       confirmPassword: ['', Validators.required]
     });
+  }
+
+  ngOnDestroy() {
+    if (this.redirectTimer) {
+      clearTimeout(this.redirectTimer);
+      this.redirectTimer = null;
+    }
   }
 
   async submit() {
@@ -51,6 +59,6 @@ export class ResetPasswordComponent {
     }
 
     this.done.set(true);
-    setTimeout(() => this.router.navigate(['/']), 2000);
+    this.redirectTimer = setTimeout(() => this.router.navigate(['/']), 2000);
   }
 }

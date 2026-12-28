@@ -93,7 +93,13 @@ export class LoginComponent {
         this.error = error;
         return;
       }
-      this.router.navigate([this.auth.isApproved() ? '/app' : '/pending-approval']);
+      if (!this.auth.isApproved()) {
+        this.router.navigate(['/pending-approval']);
+      } else if (!this.auth.hasAccess()) {
+        this.router.navigate(['/payment']);
+      } else {
+        this.router.navigate(['/app']);
+      }
     } else {
       const { error } = await this.auth.signUp(email, password);
       this.loading.set(false);

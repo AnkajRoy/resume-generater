@@ -30,11 +30,13 @@
   cursor: pointer;
   text-decoration: none;
   color: inherit;
+  min-width: 0;
 }
 
 .brand-logo {
   width: 42px;
   height: 42px;
+  flex-shrink: 0;
   border-radius: 12px;
   display: grid;
   place-items: center;
@@ -45,11 +47,18 @@
   box-shadow: 0 8px 25px rgba(99, 91, 255, 0.28);
 }
 
+.brand-text {
+  min-width: 0;
+}
+
 .brand-text strong {
   display: block;
   font-size: 15px;
   letter-spacing: -0.3px;
   color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .brand-text span {
@@ -57,12 +66,16 @@
   color: #667085;
   font-size: 11px;
   margin-top: -2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
   gap: 18px;
+  flex-shrink: 0;
 }
 
 .back-link,
@@ -73,6 +86,7 @@
   cursor: pointer;
   text-decoration: none;
   transition: 0.2s;
+  white-space: nowrap;
 }
 
 .back-link:hover,
@@ -90,6 +104,7 @@
   border-radius: 8px;
   padding: 8px 14px;
   transition: 0.2s;
+  white-space: nowrap;
 }
 
 .logout-link:hover {
@@ -98,8 +113,40 @@
   background: #f7f7ff;
 }
 
+@media (max-width: 640px) {
+  .header {
+    height: 64px;
+  }
+
+  .nav {
+    padding: 0 14px;
+    gap: 10px;
+  }
+
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    font-size: 13px;
+  }
+
+  .header-actions {
+    gap: 10px;
+  }
+
+  .back-link,
+  .contact-link,
+  .logout-link {
+    font-size: 13px;
+  }
+
+  .logout-link {
+    padding: 6px 12px;
+  }
+}
+
 @media (max-width: 450px) {
-  .brand-text {
+  .brand-text span {
     display: none;
   }
 
